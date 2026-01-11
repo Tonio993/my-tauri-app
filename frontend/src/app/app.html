@@ -1,0 +1,76 @@
+<div class="container">
+  <header>
+    <h1>My Tauri App</h1>
+    <p class="subtitle">Desktop app with Rust + Angular + SQLite</p>
+  </header>
+  
+  <div class="form-card">
+    <h2>Add New Item</h2>
+    <div class="form-group">
+      <input 
+        type="text" 
+        [ngModel]="newItemName()"
+        (ngModelChange)="newItemName.set($event)"
+        placeholder="Enter item name"
+        class="input-field"
+        [disabled]="isLoading()"
+        (keyup.enter)="addItem()">
+      
+      <input 
+        type="text" 
+        [ngModel]="newItemDescription()"
+        (ngModelChange)="newItemDescription.set($event)"
+        placeholder="Enter description (optional)"
+        class="input-field"
+        [disabled]="isLoading()"
+        (keyup.enter)="addItem()">
+      
+      <button 
+        class="btn-primary" 
+        (click)="addItem()"
+        [disabled]="isLoading()">
+        {{ isLoading() ? 'Loading...' : 'Add Item' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="items-section">
+    <h2>Your Items ({{ itemCount() }})</h2>
+    
+    @if (isLoading() && itemCount() === 0) {
+      <div class="loading-state">
+        <p>Loading items...</p>
+      </div>
+    }
+    
+    @if (!isLoading() && itemCount() === 0) {
+      <div class="empty-state">
+        <p>No items yet. Add your first item above!</p>
+      </div>
+    }
+    
+    <div class="items-grid">
+      @for (item of items(); track $index) {
+        <div class="item-card">
+          <div class="item-content">
+            <h3>{{ item.name }}</h3>
+            @if (item.description) {
+              <p class="description">
+                {{ item.description }}
+              </p>
+            }
+            <small class="timestamp">
+              Created: {{ formatDate(item.created_at) }}
+            </small>
+          </div>
+          <button 
+            class="btn-delete" 
+            (click)="deleteItem(item.id)"
+            [disabled]="isLoading()">
+            Delete
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</div>
