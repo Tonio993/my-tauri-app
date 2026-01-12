@@ -1,0 +1,127 @@
+<div class="container">
+  <div class="form-card">
+    <h2>Add New {{ config.title }}</h2>
+    <div class="form-group">
+      @for (field of config.getFormFields(); track field.key) {
+        @if (field.type === 'boolean') {
+          <label class="checkbox-label">
+            <input 
+              type="checkbox"
+              [checked]="formData()[field.key]"
+              (change)="updateFormField(field.key, $any($event.target).checked)"
+              [disabled]="isLoading()">
+            {{ field.label }}
+          </label>
+        } @else if (field.type === 'select') {
+          <div class="input-group">
+            <label class="input-label" [for]="field.key">
+              {{ field.label }}
+              @if (field.required) {
+                <span class="required-indicator">*</span>
+              }
+            </label>
+            <select
+              [id]="field.key"
+              [value]="formData()[field.key]"
+              (change)="updateFormField(field.key, $any($event.target).value)"
+              class="input-field"
+              [required]="field.required"
+              [disabled]="isLoading()">
+              <option value="">Select {{ field.label }}</option>
+              @for (option of getSelectOptions(field.key); track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+        } @else if (field.type === 'enum') {
+          <div class="input-group">
+            <label class="input-label" [for]="field.key">
+              {{ field.label }}
+              @if (field.required) {
+                <span class="required-indicator">*</span>
+              }
+            </label>
+            <select
+              [id]="field.key"
+              [value]="formData()[field.key]"
+              (change)="updateFormField(field.key, $any($event.target).value)"
+              class="input-field"
+              [required]="field.required"
+              [disabled]="isLoading()">
+              @if (!field.required) {
+                <option value="">Select {{ field.label }}</option>
+              }
+              @for (option of field.enumOptions || []; track option) {
+                <option [value]="option">{{ option }}</option>
+              }
+            </select>
+          </div>
+        } @else {
+          <div class="input-group">
+            <label class="input-label" [for]="field.key">
+              {{ field.label }}
+              @if (field.required) {
+                <span class="required-indicator">*</span>
+              }
+            </label>
+            <input 
+              [id]="field.key"
+              [type]="field.type"
+              [value]="formData()[field.key]"
+              (input)="updateFormField(field.key, $any($event.target).value)"
+              [placeholder]="field.placeholder || field.label"
+              class="input-field"
+              [required]="field.required"
+              [disabled]="isLoading()"
+              (keyup.enter)="addItem()">
+          </div>
+        }
+      }
+      <div class="button-container">
+        <button 
+          class="btn-primary" 
+          (click)="addItem()"
+          [disabled]="isLoading()">
+          {{ isLoading() ? 'Loading...' : 'Add ' + config.title }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="items-section">
+    <h2>{{ config.title }} ({{ itemCount() }})</h2>
+    
+    @if (isLoading() && itemCount() === 0) {
+      <div class="loading-state">
+        <p>Loading {{ config.title.toLowerCase() }}...</p>
+      </div>
+    }
+    
+    @if (!isLoading() && itemCount() === 0) {
+      <div class="empty-state">
+        <p>No {{ config.title.toLowerCase() }} yet. Add your first one above!</p>
+      </div>
+    }
+    
+    <div class="items-grid">
+      @for (item of items(); track config.getId(item)) {
+        <div class="item-card">
+          <div class="item-content">
+            @for (field of config.getDisplayFields(item); track field.label) {
+              <div class="field-row">
+                <span class="field-label">{{ field.label }}:</span>
+                <span class="field-value">{{ formatValue(field.label, field.value, config.getId(item)) }}</span>
+              </div>
+            }
+          </div>
+          <button 
+            class="btn-delete" 
+            (click)="deleteItem(config.getId(item))"
+            [disabled]="isLoading()">
+            Delete
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</div>

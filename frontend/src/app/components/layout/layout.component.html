@@ -1,0 +1,21 @@
+<div class="layout-container">
+  <nav class="top-navbar">
+    <div class="navbar-brand">
+      <h1>My Tauri App</h1>
+    </div>
+    <div class="navbar-menu">
+      <a 
+        *ngFor="let item of menuItems" 
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{exact: false}"
+        class="nav-link">
+        <span class="nav-icon">{{ item.icon }}</span>
+        <span class="nav-label">{{ item.label }}</span>
+      </a>
+    </div>
+  </nav>
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

@@ -10,7 +10,32 @@ mod commands;
 mod models;
 
 // Import Tauri command handlers exposed to the frontend
-use commands::{get_items, create_item, delete_item};
+use commands::{
+    // Item commands
+    get_items, create_item, delete_item,
+    // Port commands
+    get_ports, create_port, delete_port,
+    // Quay commands
+    get_quays, create_quay, delete_quay,
+    // Goods commands
+    get_goods, create_goods, delete_goods,
+    // Activity commands
+    get_activities, create_activity, delete_activity,
+    // Ship commands
+    get_ships, create_ship, delete_ship,
+    // Company commands
+    get_companies, create_company, delete_company,
+    // Client commands
+    get_clients, create_client, delete_client,
+    // Invoice commands
+    get_invoices, create_invoice, delete_invoice,
+    // Section commands
+    get_sections, create_section, delete_section,
+    // Performance commands
+    get_performances, create_performance, delete_performance,
+    // Transport commands
+    get_transports, create_transport, delete_transport,
+};
 
 /**
  * Main execution function for the Tauri application.
@@ -49,9 +74,54 @@ pub fn run() {
 
         // Register Rust functions that can be invoked from the frontend
         .invoke_handler(tauri::generate_handler![
+            // Item commands
             get_items,
             create_item,
-            delete_item
+            delete_item,
+            // Port commands
+            get_ports,
+            create_port,
+            delete_port,
+            // Quay commands
+            get_quays,
+            create_quay,
+            delete_quay,
+            // Goods commands
+            get_goods,
+            create_goods,
+            delete_goods,
+            // Activity commands
+            get_activities,
+            create_activity,
+            delete_activity,
+            // Ship commands
+            get_ships,
+            create_ship,
+            delete_ship,
+            // Company commands
+            get_companies,
+            create_company,
+            delete_company,
+            // Client commands
+            get_clients,
+            create_client,
+            delete_client,
+            // Invoice commands
+            get_invoices,
+            create_invoice,
+            delete_invoice,
+            // Section commands
+            get_sections,
+            create_section,
+            delete_section,
+            // Performance commands
+            get_performances,
+            create_performance,
+            delete_performance,
+            // Transport commands
+            get_transports,
+            create_transport,
+            delete_transport,
         ])
 
         // Start the Tauri application with the generated context

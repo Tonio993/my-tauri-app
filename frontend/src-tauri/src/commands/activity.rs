@@ -1,12 +1,12 @@
 use sea_orm::{DatabaseConnection, EntityTrait, QueryOrder, Set, NotSet};
 use tauri::State;
 
-use crate::models::item;
+use crate::models::activity;
 
 #[tauri::command]
-pub async fn get_items(db: State<'_, DatabaseConnection>) -> Result<Vec<crate::models::item::Dto>, String> {
-    let models = item::Entity::find()
-        .order_by_desc(item::Column::CreatedAt)
+pub async fn get_activities(db: State<'_, DatabaseConnection>) -> Result<Vec<crate::models::activity::Dto>, String> {
+    let models = activity::Entity::find()
+        .order_by_desc(activity::Column::Id)
         .all(db.inner())
         .await
         .map_err(|e| e.to_string())?;
@@ -14,18 +14,17 @@ pub async fn get_items(db: State<'_, DatabaseConnection>) -> Result<Vec<crate::m
 }
 
 #[tauri::command]
-pub async fn create_item(
-    item: crate::models::item::NewDto,
+pub async fn create_activity(
+    activity: crate::models::activity::NewDto,
     db: State<'_, DatabaseConnection>
-) -> Result<crate::models::item::Dto, String> {
-    let active_model = item::ActiveModel {
+) -> Result<crate::models::activity::Dto, String> {
+    let active_model = activity::ActiveModel {
         id: NotSet,
-        name: Set(item.name),
-        description: Set(item.description),
-        created_at: NotSet,
+        name: Set(activity.name),
+        performance_factor: Set(activity.performance_factor),
     };
     
-    let model = item::Entity::insert(active_model)
+    let model = activity::Entity::insert(active_model)
         .exec_with_returning(db.inner())
         .await
         .map_err(|e| e.to_string())?;
@@ -34,11 +33,11 @@ pub async fn create_item(
 }
 
 #[tauri::command]
-pub async fn delete_item(
+pub async fn delete_activity(
     id: i64,
     db: State<'_, DatabaseConnection>
 ) -> Result<(), String> {
-    item::Entity::delete_by_id(id)
+    activity::Entity::delete_by_id(id)
         .exec(db.inner())
         .await
         .map_err(|e| e.to_string())?;
