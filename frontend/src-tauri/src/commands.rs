@@ -1,75 +1,45 @@
-use serde::{Deserialize, Serialize};
-use sqlx::SqlitePool;
+use sea_orm::{DatabaseConnection, EntityTrait, QueryOrder, Set, NotSet};
 use tauri::State;
 
-/**
- * Data structure representing an item in the database.
- */
-#[derive(Debug, Serialize, Deserialize, sqlx::FromRow)]
-pub struct Item {
-    pub id: i64,
-    pub name: String,
-    pub description: Option<String>,
-    pub created_at: String,
-}
+use crate::models::item;
 
-/**
- * Data structure for creating a new item.
- */
-#[derive(Debug, Deserialize)]
-pub struct NewItem {
-    pub name: String,
-    pub description: Option<String>,
-}
-
-/**
- * Fetch all items from the database.
- */
 #[tauri::command]
-pub async fn get_items(pool: State<'_, SqlitePool>) -> Result<Vec<Item>, String> {
-    sqlx::query_as::<_, Item>("SELECT * FROM items ORDER BY created_at DESC")
-        .fetch_all(pool.inner())
+pub async fn get_items(db: State<'_, DatabaseConnection>) -> Result<Vec<crate::models::item::Dto>, String> {
+    let models = item::Entity::find()
+        .order_by_desc(item::Column::CreatedAt)
+        .all(db.inner())
         .await
-        .map_err(|e| e.to_string())
+        .map_err(|e| e.to_string())?;
+    Ok(models.into_iter().map(|m| m.into()).collect())
 }
 
-/**
- * Create a new item in the database.
- */
 #[tauri::command]
 pub async fn create_item(
-    item: NewItem,
-    pool: State<'_, SqlitePool>
-) -> Result<Item, String> {
-    let result = sqlx::query(
-        "INSERT INTO items (name, description) VALUES (?, ?)"
-    )
-    .bind(&item.name)
-    .bind(&item.description)
-    .execute(pool.inner())
-    .await
-    .map_err(|e| e.to_string())?;
+    item: crate::models::item::NewDto,
+    db: State<'_, DatabaseConnection>
+) -> Result<crate::models::item::Dto, String> {
+    let active_model = item::ActiveModel {
+        id: NotSet,
+        name: Set(item.name),
+        description: Set(item.description),
+        created_at: NotSet,
+    };
     
-    let id = result.last_insert_rowid();
-    
-    sqlx::query_as::<_, Item>("SELECT * FROM items WHERE id = ?")
-        .bind(id)
-        .fetch_one(pool.inner())
+    let model = item::Entity::insert(active_model)
+        .exec_with_returning(db.inner())
         .await
-        .map_err(|e| e.to_string())
+        .map_err(|e| e.to_string())?;
+    
+    Ok(model.into())
 }
 
-/**
- * Delete an item from the database by ID.
- */
 #[tauri::command]
 pub async fn delete_item(
     id: i64,
-    pool: State<'_, SqlitePool>
+    db: State<'_, DatabaseConnection>
 ) -> Result<(), String> {
-    sqlx::query("DELETE FROM items WHERE id = ?")
-        .bind(id)
-        .execute(pool.inner())
+    item::Entity::delete_by_id(id)
+        .exec(db.inner())
         .await
         .map_err(|e| e.to_string())?;
     

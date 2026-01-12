@@ -1,4 +1,5 @@
 [workspace]
 members = [
-    "frontend/src-tauri"
+    "frontend/src-tauri",
+    "frontend/src-tauri/migration"
 ]

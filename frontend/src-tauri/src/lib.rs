@@ -7,6 +7,7 @@ use tauri::Manager;
 // Local modules
 mod database;
 mod commands;
+mod models;
 
 // Import Tauri command handlers exposed to the frontend
 use commands::{get_items, create_item, delete_item};
