@@ -3,12 +3,8 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: '/items',
+    redirectTo: '/ports',
     pathMatch: 'full'
-  },
-  {
-    path: 'items',
-    loadComponent: () => import('./pages/items/items.component').then(m => m.ItemsComponent)
   },
   {
     path: 'ports',
@@ -41,14 +37,6 @@ export const routes: Routes = [
   {
     path: 'invoices',
     loadComponent: () => import('./pages/invoices/invoices.component').then(m => m.InvoicesComponent)
-  },
-  {
-    path: 'sections',
-    loadComponent: () => import('./pages/sections/sections.component').then(m => m.SectionsComponent)
-  },
-  {
-    path: 'performances',
-    loadComponent: () => import('./pages/performances/performances.component').then(m => m.PerformancesComponent)
   },
   {
     path: 'transports',

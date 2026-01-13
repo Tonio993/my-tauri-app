@@ -4,8 +4,9 @@ export * from './client.service';
 export * from './company.service';
 export * from './goods.service';
 export * from './invoice.service';
-export * from './item.service';
-export * from './performance.service';
+// Performance service exports are handled separately to avoid conflicts with invoice.service
+export { PerformanceService } from './performance.service';
+export type { NewPerformanceEntity, PerformanceEntity } from './performance.service';
 export * from './port.service';
 export * from './quay.service';
 export * from './section.service';
@@ -18,8 +19,7 @@ export { ClientService } from './client.service';
 export { CompanyService } from './company.service';
 export { GoodsService } from './goods.service';
 export { InvoiceService } from './invoice.service';
-export { ItemService } from './item.service';
-export { PerformanceService } from './performance.service';
+// PerformanceService already exported above
 export { PortService } from './port.service';
 export { QuayService } from './quay.service';
 export { SectionService } from './section.service';
