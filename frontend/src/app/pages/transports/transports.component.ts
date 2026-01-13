@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
-import { EntityListComponent, EntityConfig } from '../../components/entity-list/entity-list.component';
-import { TransportService, Transport, NewTransport } from '../../services/transport.service';
-import { SectionService } from '../../services/section.service';
+import { EntityConfig, EntityListComponent } from '../../components/entity-list/entity-list.component';
 import { GoodsService } from '../../services/goods.service';
+import { SectionService } from '../../services/section.service';
+import { NewTransport, Transport, TransportService } from '../../services/transport.service';
 
 @Component({
   selector: 'app-transports',
@@ -24,8 +24,7 @@ export class TransportsComponent {
         label: 'Section', 
         value: item.id_section,
         resolveValue: async (sectionId: number) => {
-          const sections = await this.sectionService.getSections();
-          const section = sections.find(s => s.id === sectionId);
+          const section = await this.sectionService.getSectionById(sectionId);
           return section ? `Section #${section.id} - ${section.type}` : `Section #${sectionId}`;
         }
       },
@@ -33,8 +32,7 @@ export class TransportsComponent {
         label: 'Goods', 
         value: item.id_goods,
         resolveValue: async (goodsId: number) => {
-          const goods = await this.goodsService.getGoods();
-          const good = goods.find(g => g.id === goodsId);
+          const good = await this.goodsService.getGoodsById(goodsId);
           return good ? good.name : goodsId;
         }
       },

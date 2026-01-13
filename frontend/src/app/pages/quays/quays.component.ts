@@ -23,8 +23,7 @@ export class QuaysComponent {
         label: 'Port', 
         value: item.id_port,
         resolveValue: async (portId: number) => {
-          const ports = await this.portService.getPorts();
-          const port = ports.find(p => p.id === portId);
+          const port = await this.portService.getPortById(portId);
           return port ? port.name : portId;
         }
       },
