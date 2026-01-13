@@ -24,10 +24,33 @@ pub struct Model {
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-pub enum Relation {}
+pub enum Relation {
+    #[sea_orm(
+        belongs_to = "super::invoice::Entity",
+        from = "Column::IdInvoice",
+        to = "super::invoice::Column::Id"
+    )]
+    Invoice,
+    
+    #[sea_orm(has_many = "super::performance::Entity")]
+    Performance,
+}
+
+impl Related<super::invoice::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Invoice.def()
+    }
+}
+
+impl Related<super::performance::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Performance.def()
+    }
+}
 
 impl ActiveModelBehavior for ActiveModel {}
 
+// Section DTO with nested performances
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Dto {
     pub id: i64,
@@ -35,17 +58,7 @@ pub struct Dto {
     #[serde(rename = "type")]
     pub r#type: String,
     pub discount: f64,
-}
-
-impl From<Model> for Dto {
-    fn from(model: Model) -> Self {
-        Dto {
-            id: model.id,
-            id_invoice: model.id_invoice,
-            r#type: String::from(model.r#type),
-            discount: model.discount,
-        }
-    }
+    pub performances: Vec<crate::models::invoice::PerformanceDto>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -54,6 +67,16 @@ pub struct NewDto {
     #[serde(rename = "type")]
     pub r#type: String,
     pub discount: f64,
+}
+
+// Internal DTO for section creation with performances
+#[derive(Debug, Clone, Deserialize)]
+pub struct NewSectionWithPerformancesDto {
+    pub id_invoice: i64,
+    #[serde(rename = "type")]
+    pub r#type: String,
+    pub discount: f64,
+    pub performances: Vec<crate::models::invoice::NewPerformanceDto>,
 }
 
 impl NewDto {

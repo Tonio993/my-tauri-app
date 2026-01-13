@@ -23,7 +23,33 @@ pub struct Model {
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-pub enum Relation {}
+pub enum Relation {
+    #[sea_orm(
+        belongs_to = "super::section::Entity",
+        from = "Column::IdSection",
+        to = "super::section::Column::Id"
+    )]
+    Section,
+    
+    #[sea_orm(
+        belongs_to = "super::goods::Entity",
+        from = "Column::IdGoods",
+        to = "super::goods::Column::Id"
+    )]
+    Goods,
+}
+
+impl Related<super::section::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Section.def()
+    }
+}
+
+impl Related<super::goods::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Goods.def()
+    }
+}
 
 impl ActiveModelBehavior for ActiveModel {}
 

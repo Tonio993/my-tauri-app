@@ -11,7 +11,20 @@ pub struct Model {
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-pub enum Relation {}
+pub enum Relation {
+    #[sea_orm(
+        belongs_to = "super::port::Entity",
+        from = "Column::IdPort",
+        to = "super::port::Column::Id"
+    )]
+    Port,
+}
+
+impl Related<super::port::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Port.def()
+    }
+}
 
 impl ActiveModelBehavior for ActiveModel {}
 
