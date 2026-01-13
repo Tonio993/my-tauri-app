@@ -1,8 +1,9 @@
 <div class="container">
-  <div class="form-card">
-    <h2>Add New {{ config.title }}</h2>
-    <div class="form-group">
-      @for (field of config.getFormFields(); track field.key) {
+  @if (config.getFormFields().length > 0) {
+    <div class="form-card">
+      <h2>Add New {{ config.title }}</h2>
+      <div class="form-group">
+        @for (field of config.getFormFields(); track field.key) {
         @if (field.type === 'boolean') {
           <label class="checkbox-label">
             <input 
@@ -86,7 +87,8 @@
         </button>
       </div>
     </div>
-  </div>
+    </div>
+  }
 
   <div class="items-section">
     <h2>{{ config.title }} ({{ itemCount() }})</h2>

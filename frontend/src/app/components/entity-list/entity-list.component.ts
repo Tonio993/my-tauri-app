@@ -1,5 +1,4 @@
-import { Component, Input, OnInit, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, computed, Input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 export interface SelectOption {
@@ -34,7 +33,7 @@ export interface EntityConfig<T, TNew> {
 @Component({
   selector: 'app-entity-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './entity-list.component.html',
   styleUrls: ['./entity-list.component.scss']
 })
@@ -96,7 +95,29 @@ export class EntityListComponent<T, TNew> implements OnInit {
     try {
       const items = await this.config.getItems();
       this.items.set(items);
-      await this.resolveReferences(items);
+      
+      // Only resolve references for items that haven't been resolved yet
+      const existingResolved = this.resolvedValues();
+      const itemsToResolve = items.filter(item => {
+        const itemId = this.config.getId(item);
+        return !existingResolved[itemId];
+      });
+      
+      if (itemsToResolve.length > 0) {
+        await this.resolveReferences(itemsToResolve);
+      } else {
+        // Update resolved values to remove entries for items that no longer exist
+        const currentIds = new Set(items.map(item => this.config.getId(item)));
+        this.resolvedValues.update(resolved => {
+          const updated: Record<string, Record<string, string | number | boolean | undefined>> = {};
+          for (const [id, values] of Object.entries(resolved)) {
+            if (currentIds.has(Number(id))) {
+              updated[id] = values;
+            }
+          }
+          return updated;
+        });
+      }
     } catch (error) {
       console.error('Error loading items:', error);
       alert('Failed to load items');
@@ -108,6 +129,9 @@ export class EntityListComponent<T, TNew> implements OnInit {
   async resolveReferences(items: T[]) {
     const resolved: Record<string, Record<string, string | number | boolean | undefined>> = {};
     
+    // Collect all resolution tasks
+    const resolutionTasks: Promise<void>[] = [];
+    
     for (const item of items) {
       const itemId = this.config.getId(item);
       const fields = this.config.getDisplayFields(item);
@@ -115,16 +139,23 @@ export class EntityListComponent<T, TNew> implements OnInit {
       
       for (const field of fields) {
         if (field.resolveValue && field.value !== null && field.value !== undefined) {
-          try {
-            const resolvedValue = await field.resolveValue(field.value);
-            resolved[itemId][field.label] = resolvedValue;
-          } catch (error) {
-            console.error(`Error resolving value for ${field.label}:`, error);
-            resolved[itemId][field.label] = field.value;
-          }
+          // Create a task for each resolution (run in parallel)
+          resolutionTasks.push(
+            field.resolveValue(field.value)
+              .then(resolvedValue => {
+                resolved[itemId][field.label] = resolvedValue;
+              })
+              .catch(error => {
+                console.error(`Error resolving value for ${field.label}:`, error);
+                resolved[itemId][field.label] = field.value;
+              })
+          );
         }
       }
     }
+    
+    // Wait for all resolutions to complete in parallel
+    await Promise.all(resolutionTasks);
     
     this.resolvedValues.set(resolved);
   }
@@ -141,16 +172,54 @@ export class EntityListComponent<T, TNew> implements OnInit {
       }
     }
 
+    this.isLoading.set(true);
     try {
       const newItem = this.config.createNewItem(this.formData());
       const created = await this.config.createItem(newItem);
       if (created) {
+        // Optimistic update: add the new item immediately
+        this.items.update(items => [...items, created]);
+        
+        // Resolve references for the new item only
+        const newResolved: Record<string, Record<string, string | number | boolean | undefined>> = {};
+        const itemId = this.config.getId(created);
+        const fields = this.config.getDisplayFields(created);
+        newResolved[itemId] = {};
+        
+        const resolutionTasks: Promise<void>[] = [];
+        for (const field of fields) {
+          if (field.resolveValue && field.value !== null && field.value !== undefined) {
+            resolutionTasks.push(
+              field.resolveValue(field.value)
+                .then(resolvedValue => {
+                  newResolved[itemId][field.label] = resolvedValue;
+                })
+                .catch(error => {
+                  console.error(`Error resolving value for ${field.label}:`, error);
+                  newResolved[itemId][field.label] = field.value;
+                })
+            );
+          }
+        }
+        
+        await Promise.all(resolutionTasks);
+        
+        // Merge with existing resolved values
+        this.resolvedValues.update(existing => ({
+          ...existing,
+          ...newResolved
+        }));
+        
+        // Reset form
         this.initializeForm();
-        await this.loadItems();
       }
     } catch (error) {
       console.error('Error creating item:', error);
       alert('Failed to create item');
+      // Reload items on error to ensure consistency
+      await this.loadItems();
+    } finally {
+      this.isLoading.set(false);
     }
   }
 
@@ -159,12 +228,24 @@ export class EntityListComponent<T, TNew> implements OnInit {
       return;
     }
 
+    // Optimistic update: remove the item immediately (no loading state needed)
+    this.items.update(items => items.filter(item => this.config.getId(item) !== id));
+    
+    // Remove resolved values for deleted item
+    this.resolvedValues.update(resolved => {
+      const updated = { ...resolved };
+      delete updated[id];
+      return updated;
+    });
+    
     try {
+      // Delete from backend (fire and forget for better UX)
       await this.config.deleteItem(id);
-      await this.loadItems();
     } catch (error) {
       console.error('Error deleting item:', error);
       alert('Failed to delete item');
+      // Reload items on error to ensure consistency
+      await this.loadItems();
     }
   }
 
