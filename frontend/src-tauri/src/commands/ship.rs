@@ -14,6 +14,18 @@ pub async fn get_ships(db: State<'_, DatabaseConnection>) -> Result<Vec<crate::m
 }
 
 #[tauri::command]
+pub async fn get_ship_by_id(
+    id: i64,
+    db: State<'_, DatabaseConnection>
+) -> Result<Option<crate::models::ship::Dto>, String> {
+    let model = ship::Entity::find_by_id(id)
+        .one(db.inner())
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(model.map(|m| m.into()))
+}
+
+#[tauri::command]
 pub async fn create_ship(
     ship: crate::models::ship::NewDto,
     db: State<'_, DatabaseConnection>

@@ -14,6 +14,18 @@ pub async fn get_clients(db: State<'_, DatabaseConnection>) -> Result<Vec<crate:
 }
 
 #[tauri::command]
+pub async fn get_client_by_id(
+    id: i64,
+    db: State<'_, DatabaseConnection>
+) -> Result<Option<crate::models::client::Dto>, String> {
+    let model = client::Entity::find_by_id(id)
+        .one(db.inner())
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(model.map(|m| m.into()))
+}
+
+#[tauri::command]
 pub async fn create_client(
     client: crate::models::client::NewDto,
     db: State<'_, DatabaseConnection>

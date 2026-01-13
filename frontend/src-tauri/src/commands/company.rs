@@ -14,6 +14,18 @@ pub async fn get_companies(db: State<'_, DatabaseConnection>) -> Result<Vec<crat
 }
 
 #[tauri::command]
+pub async fn get_company_by_id(
+    id: i64,
+    db: State<'_, DatabaseConnection>
+) -> Result<Option<crate::models::company::Dto>, String> {
+    let model = company::Entity::find_by_id(id)
+        .one(db.inner())
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(model.map(|m| m.into()))
+}
+
+#[tauri::command]
 pub async fn create_company(
     company: crate::models::company::NewDto,
     db: State<'_, DatabaseConnection>

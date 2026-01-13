@@ -14,6 +14,18 @@ pub async fn get_performances(db: State<'_, DatabaseConnection>) -> Result<Vec<c
 }
 
 #[tauri::command]
+pub async fn get_performance_by_id(
+    id: i64,
+    db: State<'_, DatabaseConnection>
+) -> Result<Option<crate::models::performance::Dto>, String> {
+    let model = performance::Entity::find_by_id(id)
+        .one(db.inner())
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(model.map(|m| m.into()))
+}
+
+#[tauri::command]
 pub async fn create_performance(
     performance: crate::models::performance::NewDto,
     db: State<'_, DatabaseConnection>

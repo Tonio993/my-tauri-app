@@ -11,30 +11,28 @@ mod models;
 
 // Import Tauri command handlers exposed to the frontend
 use commands::{
-    // Item commands
-    get_items, create_item, delete_item,
     // Port commands
-    get_ports, create_port, delete_port,
+    get_ports, get_port_by_id, create_port, delete_port,
     // Quay commands
-    get_quays, create_quay, delete_quay,
+    get_quays, get_quay_by_id, create_quay, delete_quay,
     // Goods commands
-    get_goods, create_goods, delete_goods,
+    get_goods, get_goods_by_id, create_goods, delete_goods,
     // Activity commands
-    get_activities, create_activity, delete_activity,
+    get_activities, get_activity_by_id, create_activity, delete_activity,
     // Ship commands
-    get_ships, create_ship, delete_ship,
+    get_ships, get_ship_by_id, create_ship, delete_ship,
     // Company commands
-    get_companies, create_company, delete_company,
+    get_companies, get_company_by_id, create_company, delete_company,
     // Client commands
-    get_clients, create_client, delete_client,
+    get_clients, get_client_by_id, create_client, delete_client,
     // Invoice commands
-    get_invoices, create_invoice, delete_invoice,
+    get_invoices, get_invoice_by_id, create_invoice, delete_invoice,
     // Section commands
-    get_sections, create_section, delete_section,
+    get_sections, get_section_by_id, create_section, delete_section,
     // Performance commands
-    get_performances, create_performance, delete_performance,
+    get_performances, get_performance_by_id, create_performance, delete_performance,
     // Transport commands
-    get_transports, create_transport, delete_transport,
+    get_transports, get_transport_by_id, create_transport, delete_transport,
 };
 
 /**
@@ -74,52 +72,59 @@ pub fn run() {
 
         // Register Rust functions that can be invoked from the frontend
         .invoke_handler(tauri::generate_handler![
-            // Item commands
-            get_items,
-            create_item,
-            delete_item,
             // Port commands
             get_ports,
+            get_port_by_id,
             create_port,
             delete_port,
             // Quay commands
             get_quays,
+            get_quay_by_id,
             create_quay,
             delete_quay,
             // Goods commands
             get_goods,
+            get_goods_by_id,
             create_goods,
             delete_goods,
             // Activity commands
             get_activities,
+            get_activity_by_id,
             create_activity,
             delete_activity,
             // Ship commands
             get_ships,
+            get_ship_by_id,
             create_ship,
             delete_ship,
             // Company commands
             get_companies,
+            get_company_by_id,
             create_company,
             delete_company,
             // Client commands
             get_clients,
+            get_client_by_id,
             create_client,
             delete_client,
             // Invoice commands
             get_invoices,
+            get_invoice_by_id,
             create_invoice,
             delete_invoice,
             // Section commands
             get_sections,
+            get_section_by_id,
             create_section,
             delete_section,
             // Performance commands
             get_performances,
+            get_performance_by_id,
             create_performance,
             delete_performance,
             // Transport commands
             get_transports,
+            get_transport_by_id,
             create_transport,
             delete_transport,
         ])
