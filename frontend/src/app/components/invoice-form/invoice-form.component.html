@@ -1,0 +1,207 @@
+<div class="invoice-form-container">
+  <h2>Create Invoice with Sections and Performances</h2>
+  
+  @if (isLoading()) {
+    <div class="loading">Loading options...</div>
+  } @else {
+    <form (ngSubmit)="submit()" class="invoice-form">
+      <!-- Invoice Fields -->
+      <div class="form-section">
+        <h3>Invoice Information</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="date">Date <span class="required">*</span></label>
+            <input 
+              type="date" 
+              id="date" 
+              [value]="date()" 
+              (input)="date.set($any($event.target).value)"
+              required>
+          </div>
+          
+          <div class="form-group">
+            <label for="id_ship">Ship <span class="required">*</span></label>
+            <select 
+              id="id_ship" 
+              [value]="id_ship()" 
+              (change)="id_ship.set(toNumber($any($event.target).value))"
+              required>
+              <option value="0">Select Ship</option>
+              @for (option of shipOptions(); track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="id_client">Client <span class="required">*</span></label>
+            <select 
+              id="id_client" 
+              [value]="id_client()" 
+              (change)="id_client.set(toNumber($any($event.target).value))"
+              required>
+              <option value="0">Select Client</option>
+              @for (option of clientOptions(); track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="id_company">Company <span class="required">*</span></label>
+            <select 
+              id="id_company" 
+              [value]="id_company()" 
+              (change)="id_company.set(toNumber($any($event.target).value))"
+              required>
+              <option value="0">Select Company</option>
+              @for (option of companyOptions(); track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="id_port">Port <span class="required">*</span></label>
+            <select 
+              id="id_port" 
+              [value]="id_port()" 
+              (change)="id_port.set(toNumber($any($event.target).value))"
+              required>
+              <option value="0">Select Port</option>
+              @for (option of portOptions(); track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="id_quay">Quay</label>
+            <select 
+              id="id_quay" 
+              [value]="id_quay() || ''" 
+              (change)="id_quay.set(toNumberOrUndefined($any($event.target).value))">
+              <option value="">Select Quay (Optional)</option>
+              @for (option of quayOptions(); track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sections -->
+      <div class="form-section">
+        <div class="section-header">
+          <h3>Sections</h3>
+          <button type="button" class="btn-add" (click)="addSection()">+ Add Section</button>
+        </div>
+        
+        @for (section of sections(); track $index; let sectionIndex = $index) {
+          <div class="section-card">
+            <div class="section-header">
+              <h4>Section {{ sectionIndex + 1 }}</h4>
+              <button type="button" class="btn-remove" (click)="removeSection(sectionIndex)">Remove</button>
+            </div>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label [for]="'section-type-' + sectionIndex">Type <span class="required">*</span></label>
+                <select 
+                  [id]="'section-type-' + sectionIndex"
+                  [value]="section.type" 
+                  (change)="updateSectionType(sectionIndex, $any($event.target).value)"
+                  required>
+                  <option value="INVOICE">INVOICE</option>
+                  <option value="CREDIT">CREDIT</option>
+                  <option value="QUOTE">QUOTE</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label [for]="'section-discount-' + sectionIndex">Discount <span class="required">*</span></label>
+                <input 
+                  type="number" 
+                  step="0.01"
+                  [id]="'section-discount-' + sectionIndex"
+                  [value]="section.discount" 
+                  (input)="updateSectionDiscount(sectionIndex, toNumber($any($event.target).value))"
+                  required>
+              </div>
+            </div>
+
+            <!-- Performances -->
+            <div class="performances-container">
+              <div class="performances-header">
+                <h5>Performances</h5>
+                <button type="button" class="btn-add-small" (click)="addPerformance(sectionIndex)">+ Add Performance</button>
+              </div>
+              
+              @for (perf of section.performances; track $index; let perfIndex = $index) {
+                <div class="performance-card">
+                  <div class="performance-header">
+                    <span>Performance {{ perfIndex + 1 }}</span>
+                    <button type="button" class="btn-remove-small" (click)="removePerformance(sectionIndex, perfIndex)">Remove</button>
+                  </div>
+                  
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label [for]="'perf-activity-' + sectionIndex + '-' + perfIndex">Activity</label>
+                      <select 
+                        [id]="'perf-activity-' + sectionIndex + '-' + perfIndex"
+                        [value]="perf.id_activity || ''" 
+                        (change)="updatePerformance(sectionIndex, perfIndex, 'id_activity', toNumberOrUndefined($any($event.target).value))">
+                        <option value="">Select Activity (Optional)</option>
+                        @for (option of activityOptions(); track option.value) {
+                          <option [value]="option.value">{{ option.label }}</option>
+                        }
+                      </select>
+                    </div>
+                    
+                    <div class="form-group">
+                      <label [for]="'perf-title-' + sectionIndex + '-' + perfIndex">Title <span class="required">*</span></label>
+                      <input 
+                        type="text" 
+                        [id]="'perf-title-' + sectionIndex + '-' + perfIndex"
+                        [value]="perf.title" 
+                        (input)="updatePerformance(sectionIndex, perfIndex, 'title', $any($event.target).value)"
+                        required>
+                    </div>
+                    
+                    <div class="form-group">
+                      <label [for]="'perf-price-' + sectionIndex + '-' + perfIndex">Price <span class="required">*</span></label>
+                      <input 
+                        type="number" 
+                        step="0.01"
+                        [id]="'perf-price-' + sectionIndex + '-' + perfIndex"
+                        [value]="perf.price" 
+                        (input)="updatePerformance(sectionIndex, perfIndex, 'price', toNumber($any($event.target).value))"
+                        required>
+                    </div>
+                    
+                    <div class="form-group checkbox-group">
+                      <label [for]="'perf-missing-' + sectionIndex + '-' + perfIndex">
+                        <input 
+                          type="checkbox" 
+                          [id]="'perf-missing-' + sectionIndex + '-' + perfIndex"
+                          [checked]="perf.missing" 
+                          (change)="updatePerformance(sectionIndex, perfIndex, 'missing', $any($event.target).checked)">
+                        Missing
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-submit" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Creating...' : 'Create Invoice' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>
