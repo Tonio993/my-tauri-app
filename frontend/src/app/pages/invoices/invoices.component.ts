@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { EntityListComponent, EntityConfig } from '../../components/entity-list/entity-list.component';
-import { InvoiceService, Invoice, NewInvoice } from '../../services/invoice.service';
+import { InvoiceFormComponent } from '../../components/invoice-form/invoice-form.component';
+import { InvoiceService, Invoice } from '../../services/invoice.service';
 import { ShipService } from '../../services/ship.service';
 import { ClientService } from '../../services/client.service';
 import { CompanyService } from '../../services/company.service';
@@ -10,16 +11,33 @@ import { QuayService } from '../../services/quay.service';
 @Component({
   selector: 'app-invoices',
   standalone: true,
-  imports: [EntityListComponent],
+  imports: [EntityListComponent, InvoiceFormComponent],
   template: `
-    <app-entity-list [config]="config"></app-entity-list>
-  `
+    <div class="invoices-page">
+      <app-invoice-form (invoiceCreated)="onInvoiceCreated()"></app-invoice-form>
+      <div class="invoices-list">
+        <app-entity-list [config]="config" #entityList></app-entity-list>
+      </div>
+    </div>
+  `,
+  styles: [`
+    .invoices-page {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+    .invoices-list {
+      margin-top: 30px;
+    }
+  `]
 })
 export class InvoicesComponent {
-  config: EntityConfig<Invoice, NewInvoice> = {
+  @ViewChild('entityList') entityList!: EntityListComponent<Invoice, never>;
+
+  config: EntityConfig<Invoice, never> = {
     title: 'Invoice',
     getItems: () => this.invoiceService.getInvoices(),
-    createItem: (item) => this.invoiceService.createInvoice(item),
+    createItem: () => Promise.resolve(null), // Creation is handled by the nested form
     deleteItem: (id) => this.invoiceService.deleteInvoice(id),
     getId: (item) => item.id,
     getDisplayFields: (item) => [
@@ -28,8 +46,7 @@ export class InvoicesComponent {
         label: 'Ship', 
         value: item.id_ship,
         resolveValue: async (shipId: number) => {
-          const ships = await this.shipService.getShips();
-          const ship = ships.find(s => s.id === shipId);
+          const ship = await this.shipService.getShipById(shipId);
           return ship ? ship.name : shipId;
         }
       },
@@ -37,8 +54,7 @@ export class InvoicesComponent {
         label: 'Client', 
         value: item.id_client,
         resolveValue: async (clientId: number) => {
-          const clients = await this.clientService.getClients();
-          const client = clients.find(c => c.id === clientId);
+          const client = await this.clientService.getClientById(clientId);
           return client ? client.name : clientId;
         }
       },
@@ -46,8 +62,7 @@ export class InvoicesComponent {
         label: 'Company', 
         value: item.id_company,
         resolveValue: async (companyId: number) => {
-          const companies = await this.companyService.getCompanies();
-          const company = companies.find(c => c.id === companyId);
+          const company = await this.companyService.getCompanyById(companyId);
           return company ? company.name : companyId;
         }
       },
@@ -55,8 +70,7 @@ export class InvoicesComponent {
         label: 'Port', 
         value: item.id_port,
         resolveValue: async (portId: number) => {
-          const ports = await this.portService.getPorts();
-          const port = ports.find(p => p.id === portId);
+          const port = await this.portService.getPortById(portId);
           return port ? port.name : portId;
         }
       },
@@ -65,72 +79,13 @@ export class InvoicesComponent {
         value: item.id_quay,
         resolveValue: async (quayId: number | undefined) => {
           if (!quayId) return undefined;
-          const quays = await this.quayService.getQuays();
-          const quay = quays.find(q => q.id === quayId);
+          const quay = await this.quayService.getQuayById(quayId);
           return quay ? quay.name : quayId;
         }
       }
     ],
-    getFormFields: () => [
-      { key: 'date', label: 'Date', type: 'date', required: true, placeholder: 'Select date' },
-      { 
-        key: 'id_ship', 
-        label: 'Ship', 
-        type: 'select', 
-        required: true,
-        getOptions: async () => {
-          const ships = await this.shipService.getShips();
-          return ships.map(s => ({ value: s.id, label: s.name }));
-        }
-      },
-      { 
-        key: 'id_client', 
-        label: 'Client', 
-        type: 'select', 
-        required: true,
-        getOptions: async () => {
-          const clients = await this.clientService.getClients();
-          return clients.map(c => ({ value: c.id, label: c.name }));
-        }
-      },
-      { 
-        key: 'id_company', 
-        label: 'Company', 
-        type: 'select', 
-        required: true,
-        getOptions: async () => {
-          const companies = await this.companyService.getCompanies();
-          return companies.map(c => ({ value: c.id, label: c.name }));
-        }
-      },
-      { 
-        key: 'id_port', 
-        label: 'Port', 
-        type: 'select', 
-        required: true,
-        getOptions: async () => {
-          const ports = await this.portService.getPorts();
-          return ports.map(p => ({ value: p.id, label: p.name }));
-        }
-      },
-      { 
-        key: 'id_quay', 
-        label: 'Quay', 
-        type: 'select',
-        getOptions: async () => {
-          const quays = await this.quayService.getQuays();
-          return quays.map(q => ({ value: q.id, label: q.name }));
-        }
-      }
-    ],
-    createNewItem: (formData) => ({
-      date: formData['date'],
-      id_ship: Number(formData['id_ship']),
-      id_client: Number(formData['id_client']),
-      id_company: Number(formData['id_company']),
-      id_port: Number(formData['id_port']),
-      id_quay: formData['id_quay'] ? Number(formData['id_quay']) : undefined
-    })
+    getFormFields: () => [], // No form fields - creation is handled by the nested form
+    createNewItem: () => ({} as never)
   };
 
   constructor(
@@ -141,4 +96,11 @@ export class InvoicesComponent {
     private portService: PortService,
     private quayService: QuayService
   ) {}
+
+  onInvoiceCreated() {
+    // Reload the invoice list when a new invoice is created
+    if (this.entityList) {
+      this.entityList.loadItems();
+    }
+  }
 }
