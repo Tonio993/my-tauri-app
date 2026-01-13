@@ -29,6 +29,12 @@ export class ShipService {
     return await invoke('get_ships');
   }
 
+  async getShipById(id: number): Promise<Ship | null> {
+    if (!this.isBrowser) return null;
+    const { invoke } = await import('@tauri-apps/api/core');
+    return await invoke('get_ship_by_id', { id });
+  }
+
   async createShip(ship: NewShip): Promise<Ship | null> {
     if (!this.isBrowser) return null;
     const { invoke } = await import('@tauri-apps/api/core');

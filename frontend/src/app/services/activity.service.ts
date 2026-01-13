@@ -25,6 +25,12 @@ export class ActivityService {
     return await invoke('get_activities');
   }
 
+  async getActivityById(id: number): Promise<Activity | null> {
+    if (!this.isBrowser) return null;
+    const { invoke } = await import('@tauri-apps/api/core');
+    return await invoke('get_activity_by_id', { id });
+  }
+
   async createActivity(activity: NewActivity): Promise<Activity | null> {
     if (!this.isBrowser) return null;
     const { invoke } = await import('@tauri-apps/api/core');

@@ -1,7 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 
-export interface Performance {
+export interface PerformanceEntity {
   id: number;
   id_section: number;
   id_activity?: number;
@@ -10,7 +10,7 @@ export interface Performance {
   price: number;
 }
 
-export interface NewPerformance {
+export interface NewPerformanceEntity {
   id_section: number;
   id_activity?: number;
   missing: boolean;
@@ -25,13 +25,19 @@ export class PerformanceService {
   private platformId = inject(PLATFORM_ID);
   private isBrowser = isPlatformBrowser(this.platformId);
 
-  async getPerformances(): Promise<Performance[]> {
+  async getPerformances(): Promise<PerformanceEntity[]> {
     if (!this.isBrowser) return [];
     const { invoke } = await import('@tauri-apps/api/core');
     return await invoke('get_performances');
   }
 
-  async createPerformance(performance: NewPerformance): Promise<Performance | null> {
+  async getPerformanceById(id: number): Promise<PerformanceEntity | null> {
+    if (!this.isBrowser) return null;
+    const { invoke } = await import('@tauri-apps/api/core');
+    return await invoke('get_performance_by_id', { id });
+  }
+
+  async createPerformance(performance: NewPerformanceEntity): Promise<PerformanceEntity | null> {
     if (!this.isBrowser) return null;
     const { invoke } = await import('@tauri-apps/api/core');
     return await invoke('create_performance', { performance });

@@ -29,6 +29,12 @@ export class TransportService {
     return await invoke('get_transports');
   }
 
+  async getTransportById(id: number): Promise<Transport | null> {
+    if (!this.isBrowser) return null;
+    const { invoke } = await import('@tauri-apps/api/core');
+    return await invoke('get_transport_by_id', { id });
+  }
+
   async createTransport(transport: NewTransport): Promise<Transport | null> {
     if (!this.isBrowser) return null;
     const { invoke } = await import('@tauri-apps/api/core');

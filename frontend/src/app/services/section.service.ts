@@ -1,18 +1,9 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { Section, NewSection, Performance, NewPerformance } from './invoice.service';
 
-export interface Section {
-  id: number;
-  id_invoice: number;
-  type: string;
-  discount: number;
-}
-
-export interface NewSection {
-  id_invoice: number;
-  type: string;
-  discount: number;
-}
+// Re-export types from invoice service for convenience
+export type { Section, NewSection, Performance, NewPerformance };
 
 @Injectable({
   providedIn: 'root'
@@ -27,10 +18,16 @@ export class SectionService {
     return await invoke('get_sections');
   }
 
+  async getSectionById(id: number): Promise<Section | null> {
+    if (!this.isBrowser) return null;
+    const { invoke } = await import('@tauri-apps/api/core');
+    return await invoke('get_section_by_id', { id });
+  }
+
   async createSection(section: NewSection): Promise<Section | null> {
     if (!this.isBrowser) return null;
     const { invoke } = await import('@tauri-apps/api/core');
-    return await invoke('create_section', { section });
+    return await invoke('create_section', { sectionData: section });
   }
 
   async deleteSection(id: number): Promise<void> {

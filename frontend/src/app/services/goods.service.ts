@@ -23,6 +23,12 @@ export class GoodsService {
     return await invoke('get_goods');
   }
 
+  async getGoodsById(id: number): Promise<Goods | null> {
+    if (!this.isBrowser) return null;
+    const { invoke } = await import('@tauri-apps/api/core');
+    return await invoke('get_goods_by_id', { id });
+  }
+
   async createGoods(goods: NewGoods): Promise<Goods | null> {
     if (!this.isBrowser) return null;
     const { invoke } = await import('@tauri-apps/api/core');

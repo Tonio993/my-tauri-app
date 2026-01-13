@@ -25,6 +25,12 @@ export class QuayService {
     return await invoke('get_quays');
   }
 
+  async getQuayById(id: number): Promise<Quay | null> {
+    if (!this.isBrowser) return null;
+    const { invoke } = await import('@tauri-apps/api/core');
+    return await invoke('get_quay_by_id', { id });
+  }
+
   async createQuay(quay: NewQuay): Promise<Quay | null> {
     if (!this.isBrowser) return null;
     const { invoke } = await import('@tauri-apps/api/core');

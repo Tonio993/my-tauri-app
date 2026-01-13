@@ -31,6 +31,12 @@ export class ClientService {
     return await invoke('get_clients');
   }
 
+  async getClientById(id: number): Promise<Client | null> {
+    if (!this.isBrowser) return null;
+    const { invoke } = await import('@tauri-apps/api/core');
+    return await invoke('get_client_by_id', { id });
+  }
+
   async createClient(client: NewClient): Promise<Client | null> {
     if (!this.isBrowser) return null;
     const { invoke } = await import('@tauri-apps/api/core');

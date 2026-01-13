@@ -23,6 +23,12 @@ export class PortService {
     return await invoke('get_ports');
   }
 
+  async getPortById(id: number): Promise<Port | null> {
+    if (!this.isBrowser) return null;
+    const { invoke } = await import('@tauri-apps/api/core');
+    return await invoke('get_port_by_id', { id });
+  }
+
   async createPort(port: NewPort): Promise<Port | null> {
     if (!this.isBrowser) return null;
     const { invoke } = await import('@tauri-apps/api/core');

@@ -23,6 +23,12 @@ export class CompanyService {
     return await invoke('get_companies');
   }
 
+  async getCompanyById(id: number): Promise<Company | null> {
+    if (!this.isBrowser) return null;
+    const { invoke } = await import('@tauri-apps/api/core');
+    return await invoke('get_company_by_id', { id });
+  }
+
   async createCompany(company: NewCompany): Promise<Company | null> {
     if (!this.isBrowser) return null;
     const { invoke } = await import('@tauri-apps/api/core');
